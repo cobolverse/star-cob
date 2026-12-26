@@ -36,7 +36,7 @@ export const dayName = (iso) => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8,
  * is and where it came from. `most` keeps the newest commits only, so a level stays a few
  * minutes long.
  */
-export function buildLevel(snapshot, { most = 150 } = {}) {
+export function buildLevel(snapshot, { most = 200 } = {}) {
   const roll = dice(snapshot.made ?? "star cob");
   const commits = snapshot.commits.slice(-most);
   const things = [], banners = [], days = [];
@@ -48,10 +48,10 @@ export function buildLevel(snapshot, { most = 150 } = {}) {
     const form = wave[0].kind === "merge" && wave.length === 1 ? "solo" : FORMS[Math.floor(roll() * FORMS.length)];
     const cx = (roll() * 2 - 1) * 12, cy = 9 + roll() * 12, side = roll() < 0.5 ? -1 : 1;
     wave.forEach((c, i) => {
-      things.push({ type: "commit", commit: c, z: z + i * 11, form, slot: i, of: wave.length, cx, cy, side });
-      placed.push([c.at, z + i * 11]);
+      things.push({ type: "commit", commit: c, z: z + i * 13, form, slot: i, of: wave.length, cx, cy, side });
+      placed.push([c.at, z + i * 13]);
     });
-    z += 60 + wave.length * 11;
+    z += 80 + wave.length * 13;
     wave = [];
   };
   for (const c of commits) {

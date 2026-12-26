@@ -256,10 +256,11 @@ export class Game {
       if (e.shape === KIND.PAGE) { e.pitch = Math.sin(e.age * 2) * 0.6 - 0.9; e.roll = Math.sin(e.age * 1.3) * 0.5; }
       const ahead = e.z - s.z;
       // Close enough, and still ahead: fire back.
-      if (!e.pickup && ahead > 25 && ahead < 170 && s.alive) {
+      if (!e.pickup && ahead > 25 && ahead < 190 && s.alive) {
+        if (!e.armed) { e.armed = true; e.fire = 0.3 + this.roll() * 1.4; }
         e.fire -= dt;
         if (e.fire <= 0) {
-          e.fire = (e.red ? 1.6 : 3.2) + this.roll() * 2.5;
+          e.fire = (e.red ? 1.3 : 2.2) + this.roll() * 1.8;
           if (e.kind === "merge") e.fire *= 0.6;
           this.enemyShot(e, 30 + (e.red ? 6 : 0), e.red ? 9 : 7);
         }
@@ -291,9 +292,13 @@ export class Game {
   }
 
   enemyShot(from, speed, damage) {
-    const s = this.ship, tof = Math.max(0.3, Math.hypot(from.x - s.x, from.y - s.y, from.z - s.z) / speed);
-    const tx = s.x + s.vx * tof * 0.6, ty = s.y + s.vy * tof * 0.6, tz = s.z + (s.speed ?? 46) * tof;
-    const dx = tx - from.x, dy = ty - from.y, dz = tz - from.z, l = Math.hypot(dx, dy, dz) || 1;
+    // Where to aim to meet the ship: |d + u t| = speed t, for the ship's velocity u.
+    const s = this.ship, u = { x: s.vx * 0.7, y: s.vy * 0.7, z: s.speed ?? 46 };
+    const d = { x: s.x - from.x + (this.roll() - 0.5) * 3, y: s.y - from.y + (this.roll() - 0.5) * 3, z: s.z - from.z };
+    const a = u.x * u.x + u.y * u.y + u.z * u.z - speed * speed, b = 2 * (d.x * u.x + d.y * u.y + d.z * u.z), c = d.x * d.x + d.y * d.y + d.z * d.z;
+    let t = Math.abs(a) < 1e-6 ? -c / b : (() => { const q = b * b - 4 * a * c; if (q < 0) return -1; const r = [(-b - Math.sqrt(q)) / (2 * a), (-b + Math.sqrt(q)) / (2 * a)].filter((v) => v > 0); return r.length ? Math.min(...r) : -1; })();
+    if (!(t > 0)) t = Math.sqrt(c) / speed;
+    const dx = d.x + u.x * t, dy = d.y + u.y * t, dz = d.z + u.z * t, l = Math.hypot(dx, dy, dz) || 1;
     this.shots.push({ x: from.x, y: from.y, z: from.z, vx: (dx / l) * speed, vy: (dy / l) * speed, vz: (dz / l) * speed, life: 6, damage });
     this.log.push({ what: "enemy-fire" });
   }
@@ -442,11 +447,12 @@ export class Game {
     const at = this.bossAt, s = this.ship, n = Math.max(1, Math.min(48, Math.round(L.OUT_VOLLEY))), speed = Math.max(5, L.OUT_SHOT_SPEED), dmg = Math.max(0, L.OUT_SHOT_DAMAGE);
     const from = { x: at.x, y: at.y, z: at.z - 7 }, fwd = s.speed ?? 46;
     if (L.OUT_PATTERN === 1) {
+      // ORIGIN keeps pace with you, so aim where you will be across, not along.
       const tof = Math.hypot(s.x - from.x, s.y - from.y, s.z - from.z) / speed;
-      const dx = s.x - from.x, dy = s.y - from.y, dz = (s.z - from.z) - 0 * tof;
+      const dx = s.x + s.vx * tof * 0.8 - from.x, dy = s.y + s.vy * tof * 0.8 - from.y, dz = s.z - from.z;
       const base = Math.atan2(dx, -dz), up = Math.atan2(dy, Math.hypot(dx, dz));
       for (let i = 0; i < n; i++) {
-        const a = base + (n > 1 ? (i / (n - 1) - 0.5) * 0.7 : 0);
+        const a = base + (n > 1 ? (i / (n - 1) - 0.5) * 0.42 : 0);
         this.shots.push({ ...from, vx: Math.sin(a) * Math.cos(up) * speed, vy: Math.sin(up) * speed, vz: -Math.cos(a) * Math.cos(up) * speed + fwd, life: 7, damage: dmg });
       }
     } else {

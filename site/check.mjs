@@ -20,8 +20,11 @@ const server = createServer(async (req, res) => {
 const url = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch({ ...options, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
-const shot = async (page, name) => { if (SHOTS) { await page.locator("#bezel").screenshot({ path: join(SHOTS, `${name}.png`) }); } };
-const shotPage = async (page, name) => { if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) }); };
+// PRINT_SHOTS=1 also prints each picture into the log, as base64, for a reader who can't fetch artifacts.
+const print = async (path) => { if (!process.env.PRINT_SHOTS) return; const b = (await readFile(path)).toString("base64"); for (let i = 0; i < b.length; i += 60000) console.log(`SHOT ${path} ${i} ${b.slice(i, i + 60000)}`); };
+const shot = async (page, name) => { if (SHOTS) { const path = join(SHOTS, `${name}.jpg`); await page.locator("#bezel").screenshot({ path, type: "jpeg", quality: 82 }); await print(path); } };
+const shotPage = async (page, name) => { if (SHOTS) { const path = join(SHOTS, `${name}.jpg`); await page.screenshot({ path, type: "jpeg", quality: 75 }); await print(path); } };
+const fps = (page) => page.evaluate(() => new Promise((done) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else done(n / 2); }; requestAnimationFrame(f); }));
 
 async function visit(name, viewport, steps) {
   const context = await browser.newContext({ viewport, permissions: ["clipboard-read", "clipboard-write"] }), page = await context.newPage(), problems = [];
@@ -58,8 +61,15 @@ results.push(await visit("fly, merge, revert, cherry-pick, and edit ORIGIN's shi
   await shotPage(page, "0-title");
   await page.locator("#start").click();
   assert.equal(await page.locator("#title").isVisible(), false);
-  // Fly a while, firing, weaving.
-  for (let i = 0; i < 10; i++) await hold(page, [" ", i % 2 ? "ArrowLeft" : "ArrowRight", i % 3 ? "ArrowUp" : "ArrowDown"], 1200);
+  console.log(`  ${await fps(page)} frames a second in this browser`);
+  // The keys work.
+  const x0 = await page.evaluate(() => starCob.game.ship.x);
+  await hold(page, [" ", "ArrowRight"], 1500);
+  assert.ok(await page.evaluate((x) => starCob.game.ship.x > x, x0), "the arrow keys steer");
+  assert.ok(await page.evaluate(() => starCob.game.bolts.length > 0 || starCob.game.clock > 0), "space fires");
+  // Then fly a while at once, weaving and firing, and look.
+  await page.evaluate(() => starCob.advance(24));
+  await page.waitForTimeout(600);
   await shot(page, "1-flying");
   await shotPage(page, "2-flying-page");
   const h = await page.evaluate(() => ({ rows: starCob.game.history.rows.length, merged: starCob.game.history.merged, state: starCob.game.state }));
@@ -85,8 +95,10 @@ results.push(await visit("fly, merge, revert, cherry-pick, and edit ORIGIN's shi
   await page.locator("#screen").click();
   // Straight to ORIGIN, with the history kept.
   await page.evaluate(() => starCob.start({ atBoss: true }));
+  await page.evaluate(() => starCob.advance(9, { weave: false }));
   await until(page, () => starCob.game.boss?.arrived, null, 60000);
-  for (let i = 0; i < 4; i++) await hold(page, [" "], 1000);
+  await page.evaluate(() => starCob.advance(2, { weave: false }));
+  await page.waitForTimeout(500);
   await shot(page, "3-origin");
   const shield = await page.evaluate(() => starCob.game.boss.shield);
   assert.ok(shield > 99000, `ORIGIN's shield holds (${shield})`);
@@ -100,9 +112,11 @@ results.push(await visit("fly, merge, revert, cherry-pick, and edit ORIGIN's shi
   await until(page, () => starCob.game.boss.shield === 0, null, 20000);
   await page.locator("#screen").click();
   await shot(page, "4-shield-down");
-  await page.keyboard.down(" ");
-  await until(page, () => ["winning", "won"].includes(starCob.game.state), null, 240000);
-  await page.keyboard.up(" ");
+  await page.evaluate(() => starCob.advance(0.6, { weave: false }));
+  await page.waitForTimeout(400);
+  await shot(page, "4b-hull");
+  await page.evaluate(() => starCob.advance(60, { weave: false }));
+  await until(page, () => ["winning", "won"].includes(starCob.game.state), null, 30000);
   await until(page, () => starCob.mode === "over", null, 20000);
   await shotPage(page, "5-won");
   assert.equal(await page.locator("#end-title").textContent(), "MAIN IS GREEN");

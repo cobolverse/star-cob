@@ -148,7 +148,14 @@ function tick(dt) {
   const g = mode === "title" ? demo : game, slow = mode === "play" && editingNow();
   if (!(mode === "play" && paused)) g.step(dt * (slow ? SLOW : 1), mode === "title" ? autopilot(g) : input());
   if (mode === "title" && (g.state === "dead" || g.state === "won" || g.ship.z > level.boss + 400)) newDemo();
-  if (mode === "play") {
+  if (mode === "play") react(g);
+  if (stage) {
+    stage.frame({ ...frameValues(g, W, H, { slow, paused: mode === "play" && paused }), MODEL });
+  }
+}
+/** What the page does about what just happened in the game. */
+function react(g) {
+  {
     if (!base && g.stats) base = { ...g.stats };
     for (const l of g.log) {
       if (l.what === "history" || l.what === "merged" || l.what === "broken" || l.what === "missed") { after(); }
@@ -161,9 +168,6 @@ function tick(dt) {
     const shown = JSON.stringify(g.stats);
     if (shown !== lastStats) { lastStats = shown; drawStats($("#stats"), g.stats, base); }
     if ((g.state === "dead" || g.state === "won") && $("#end").hidden) end(g);
-  }
-  if (stage) {
-    stage.frame({ ...frameValues(g, W, H, { slow, paused: mode === "play" && paused }), MODEL });
   }
 }
 
@@ -293,4 +297,12 @@ if (location.hash.length > 1) {
 addEventListener("hashchange", () => location.reload());
 requestAnimationFrame(frame);
 // For check.mjs.
-window.starCob = { get game() { return game; }, get demo() { return demo; }, get mode() { return mode; }, stage, start, show, get page() { return page; }, level, pause, say };
+/** For check.mjs: play `seconds` of the game at once, weaving and firing, without drawing. */
+function advance(seconds, { fire = true, weave = true } = {}) {
+  for (let t = 0; t < seconds && mode === "play"; t += 1 / 60) {
+    const c = game.clock;
+    game.step(1 / 60, { x: weave ? Math.sin(c * 1.3) : 0, y: weave ? Math.cos(c * 0.9) * 0.6 : 0, fire, boost: false, brake: false });
+    react(game);
+  }
+}
+window.starCob = { advance, get game() { return game; }, get demo() { return demo; }, get mode() { return mode; }, stage, start, show, get page() { return page; }, level, pause, say };

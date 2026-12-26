@@ -15,13 +15,13 @@
       * is what ORIGIN has, from that moment.
        01 BOSS-SHIELD          PIC 9(5) VALUE 99999.
        01 BOSS-HULL            PIC 9(5) VALUE 2400.
-       01 FIRE-EVERY           COMP-1 VALUE 1.6.
+       01 FIRE-EVERY           COMP-1 VALUE 1.25.
           88 FIRE-EVERY-RANGE  VALUE 0.2 THRU 10.
        01 VOLLEY-SIZE          PIC 99 VALUE 7.
           88 VOLLEY-SIZE-RANGE VALUE 1 THRU 40.
        01 SHOT-SPEED           COMP-1 VALUE 34.
           88 SHOT-SPEED-RANGE  VALUE 5 THRU 120.
-       01 SHOT-DAMAGE          PIC 999 VALUE 9.
+       01 SHOT-DAMAGE          PIC 999 VALUE 12.
           88 SHOT-DAMAGE-RANGE VALUE 0 THRU 200.
        01 SPIN                 COMP-1 VALUE 0.9.
           88 SPIN-RANGE        VALUE 0 THRU 6.
