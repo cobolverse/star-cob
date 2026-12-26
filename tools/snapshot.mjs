@@ -7,6 +7,16 @@ import { kindOf } from "../site/kinds.js";
 
 const ORG = process.env.ORG || "cobolverse", KEEP = +(process.env.KEEP || 260), PER_REPO = 60;
 const token = process.env.GITHUB_TOKEN;
+// Words to keep out of the level, so that a surprise stays a surprise: a commit, event or repository whose
+// text has a word whose SHA-256 starts with one of these is left out. HIDE adds more words, comma-separated.
+import { createHash } from "node:crypto";
+const SECRET = new Set(["69402542d835755c", "572e31f55b6ac1b1", "02ab7f6930e18ab2"]);
+const HIDE = (process.env.HIDE ?? "").split(",").map((w) => w.trim().toLowerCase()).filter(Boolean);
+const sha = (w) => createHash("sha256").update(w).digest("hex").slice(0, 16);
+const hidden = (...texts) => texts.some((t) => {
+  const low = String(t ?? "").toLowerCase(), words = low.split(/[^a-z0-9-]+/).filter(Boolean);
+  return HIDE.some((w) => low.includes(w)) || words.some((w) => SECRET.has(sha(w)) || w.split("-").some((p) => SECRET.has(sha(p))));
+});
 async function api(path) {
   for (let tries = 0; ; tries++) {
     const r = await fetch(`https://api.github.com/${path}`, {
@@ -32,7 +42,7 @@ for (let page = 1; page < 5; page++) {
   repos.push(...some);
   if (some.length < 100) break;
 }
-const open = repos.filter((r) => !r.private && !r.archived && !r.fork && r.size > 0);
+const open = repos.filter((r) => !r.private && !r.archived && !r.fork && r.size > 0 && !hidden(r.name, r.description));
 
 const perRepo = await each(open, 6, async (repo) => {
   const branch = repo.default_branch;
@@ -53,7 +63,7 @@ const perRepo = await each(open, 6, async (repo) => {
   });
 });
 
-const commits = perRepo.flat().filter((c) => c.at).sort((a, b) => a.at.localeCompare(b.at)).slice(-KEEP);
+const commits = perRepo.flat().filter((c) => c.at && !hidden(c.msg)).sort((a, b) => a.at.localeCompare(b.at)).slice(-KEEP);
 const since = commits[0]?.at ?? "";
 
 const events = [];
@@ -82,6 +92,7 @@ await each(open, 6, async (repo) => {
   }
 });
 for (const repo of open) if (repo.created_at >= since && !events.some((e) => e.type === "repo" && e.repo === repo.name)) events.push({ type: "repo", repo: repo.name, at: repo.created_at });
+events.splice(0, events.length, ...events.filter((e) => !hidden(e.title, e.repo)));
 events.sort((a, b) => a.at.localeCompare(b.at));
 
 const level = {
