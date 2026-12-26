@@ -36,7 +36,7 @@ export class Game {
     this.state = "play";
     this.clock = 0;
     this.ship = { x: 0, y: 14, z: 0, vx: 0, vy: 0, roll: 0, pitch: 0, hull: 100, shield: 60, sinceHit: 9, cooldown: 0, alive: true };
-    this.cam = { x: 0, y: 12, z: -16, roll: 0, pitch: 0.06, yaw: 0, lens: 1.55 };
+    this.cam = { x: 0, y: 14, z: -11.5, roll: 0, pitch: 0.06, yaw: 0, lens: 1.55 };
     this.stats = null;
     this.enemies = []; this.bolts = []; this.shots = []; this.shards = []; this.sparks = []; this.props = [];
     this.next = 0;                    // the next of level.things to bring in
@@ -60,7 +60,7 @@ export class Game {
       this.next = this.level.things.findIndex((t) => t.z > this.ship.z + AHEAD);
       if (this.next < 0) this.next = this.level.things.length;
       this.bannerNext = this.level.banners.length - 1;
-      this.cam.z = this.ship.z - 16;
+      this.cam.z = this.ship.z - 11.5;
     }
   }
 
@@ -132,8 +132,8 @@ export class Game {
   spawnCommit(t) {
     const c = t.commit, red = c.ci === "fail";
     this.enemies.push(this.enemy({
-      kind: c.kind, shape: SHAPE_OF[c.kind] ?? KIND.PEBBLE, commit: c, x: t.cx, y: t.cy, z: t.z, hp: HP[c.kind] ?? 20,
-      tint: red ? RED : pen(c.repo), red, r: c.kind === "merge" ? 3.6 : 2.4, form: t.form, slot: t.slot, of: t.of, side: t.side,
+      kind: c.kind, shape: SHAPE_OF[c.kind] ?? KIND.PEBBLE, commit: c, x: t.cx, y: t.cy, z: t.z, hp: HP[c.kind] ?? 20, size: 1.35,
+      tint: red ? RED : pen(c.repo), red, r: c.kind === "merge" ? 4.6 : 3.1, form: t.form, slot: t.slot, of: t.of, side: t.side,
     }));
   }
 
@@ -234,9 +234,9 @@ export class Game {
 
   cameraFollow(dt) {
     const s = this.ship, c = this.cam, k = 1 - Math.exp(-dt * 5);
-    c.x = lerp(c.x, s.x * 0.7, k);
-    c.y = lerp(c.y, 5 + s.y * 0.72, k);
-    c.z = s.z - 16;
+    c.x = lerp(c.x, s.x * 0.72, k);
+    c.y = lerp(c.y, 4.2 + s.y * 0.75, k);
+    c.z = s.z - 11.5;
     c.roll = lerp(c.roll, s.roll * 0.35, k);
     c.yaw = lerp(c.yaw, s.vx * 0.0025, k);
     c.pitch = lerp(c.pitch, 0.07 - s.vy * 0.0015, k);
@@ -421,7 +421,7 @@ export class Game {
   runBoss(dt) {
     const B = this.rules.BOSS, b = this.boss, s = this.ship;
     // ORIGIN comes in, then keeps its distance ahead of you.
-    const want = s.z + 95;
+    const want = s.z + 80;
     b.z = b.arrived ? want : Math.max(want, b.z - 70 * dt);
     if (b.z <= want + 0.5) b.arrived = true;
     b.flash = Math.max(0, b.flash - dt * 5); b.bubbleHit = Math.max(0, b.bubbleHit - dt * 3);

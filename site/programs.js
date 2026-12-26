@@ -2,7 +2,7 @@
 // keep the rules; the rest run on the graphics card and draw. A `pass` is one layer of the
 // picture, drawn in this order.
 export const PROGRAMS = [
-  { name: "PILOT", js: true, what: "Your ship: its speed, shield, hull and guns, and what each merged commit gives you. Change a VALUE and that item starts over from it." },
+  { name: "PILOT", js: true, what: "Your ship: its speed, shield, hull and guns, and what each merged commit gives you. A new HULL or SHIELD is what you have, at once." },
   { name: "BOSS", js: true, what: "ORIGIN, the guardian of main, and its shield of 99999. You could shoot it down. Or you could read this." },
   { name: "HULLS", what: "Places every corner of every ship on the screen, and lights each face by the sun." },
   { name: "FACE", what: "Paints one face of a ship, fading it into the fog." },

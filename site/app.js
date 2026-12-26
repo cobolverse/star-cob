@@ -110,6 +110,12 @@ function pause(yes) {
   if (!yes) $("#screen").focus();
 }
 $("#pause").onclick = () => { if (mode === "play") pause(!paused); };
+// A touch screen: hold the picture and drag to fly; it fires while you hold.
+let touch = null;
+$("#screen").addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; touch = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; $("#screen").setPointerCapture(e.pointerId); e.preventDefault(); });
+$("#screen").addEventListener("pointermove", (e) => { if (touch?.id === e.pointerId) { touch.x = e.clientX; touch.y = e.clientY; } });
+for (const n of ["pointerup", "pointercancel"]) $("#screen").addEventListener(n, (e) => { if (touch?.id === e.pointerId) touch = null; });
+$("#screen").style.touchAction = "none";
 function input() {
   const any = (...ks) => ks.some((k) => down.has(k));
   let x = (any("arrowright", "d") ? 1 : 0) - (any("arrowleft", "a") ? 1 : 0), y = (any("arrowup", "w") ? 1 : 0) - (any("arrowdown", "s") ? 1 : 0);
@@ -124,6 +130,7 @@ function input() {
     fire ||= b(0) || b(2); boost ||= b(7) || b(5); brake ||= b(6) || b(4);
     if (b(9) && mode === "title") start();
   }
+  if (touch) { x = (touch.x - touch.x0) / 40; y = -(touch.y - touch.y0) / 40; fire = true; }
   return { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)), fire, boost, brake };
 }
 
@@ -150,7 +157,7 @@ function tick(dt) {
   if (mode === "title" && (g.state === "dead" || g.state === "won" || g.ship.z > level.boss + 400)) newDemo();
   if (mode === "play") react(g);
   if (stage) {
-    stage.frame({ ...frameValues(g, W, H, { slow, paused: mode === "play" && paused }), MODEL });
+    stage.frame({ ...frameValues(g, W, H, { slow, paused: mode === "play" && paused, title: mode === "title" }), MODEL });
   }
 }
 /** What the page does about what just happened in the game. */

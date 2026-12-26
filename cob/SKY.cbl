@@ -13,7 +13,7 @@
           88 TILE-RANGE        VALUE 4 THRU 96.
        01 HOLES                COMP-1 VALUE 0.55.
           88 HOLES-RANGE       VALUE 0 THRU 1.
-       01 GRID-GLOW            COMP-1 VALUE 0.85.
+       01 GRID-GLOW            COMP-1 VALUE 0.6.
           88 GRID-GLOW-RANGE   VALUE 0 THRU 2.
        01 HILLS                COMP-1 VALUE 0.09.
           88 HILLS-RANGE       VALUE 0 THRU 0.4.
@@ -138,7 +138,7 @@
            COMPUTE FAR = FUNCTION MIN(1, T / 520)
            COMPUTE EDGE = FUNCTION MIN(FUNCTION MIN(FX, 1 - FX),
                           FUNCTION MIN(FZ, 1 - FZ))
-           IF EDGE < 0.035 + 0.05 * FAR
+           IF EDGE < 0.018 + 0.045 * FAR
                COMPUTE GLOW = GRID-GLOW * (1 - FAR * 0.8)
                COMPUTE R = R + (GRID-R - R) * GLOW
                COMPUTE G = G + (GRID-G - G) * GLOW

@@ -85,6 +85,7 @@
           05 BUBBLE-HIT        COMP-1.
           05 BANNER-AGE        COMP-1.
           05 FADE              COMP-1.
+          05 HUD-ON            COMP-1.
        01 HUD-WORDS.
           05 SCORE-TEXT        PIC X(12).
           05 INFO-TEXT         PIC X(22).
@@ -114,10 +115,12 @@
            PERFORM READ-THE-PLATE
            PERFORM BUBBLE
            PERFORM PRINT-IT
-           PERFORM SIGHTS
-           PERFORM BARS
-           IF BOSS-ON > 0
-               PERFORM BOSS-BARS
+           IF HUD-ON > 0
+               PERFORM SIGHTS
+               PERFORM BARS
+               IF BOSS-ON > 0
+                   PERFORM BOSS-BARS
+               END-IF
            END-IF
            PERFORM LETTERING
            COMPUTE OUT-R = R * FADE
@@ -304,6 +307,24 @@
        LETTERING.
       *    Each line of text has a shadow one pixel down and right.
            MOVE 1 TO BIG
+           IF HUD-ON > 0
+               PERFORM INSTRUMENT-WORDS
+           END-IF
+           IF BANNER-AGE >= 0 AND BANNER-AGE < 3.2
+               PERFORM BANNER-WORDS
+           END-IF
+           MOVE 1 TO BIG
+           COMPUTE X0 = FUNCTION INTEGER((SCREEN-W - 30 * 8) / 2)
+           MOVE 8 TO Y0
+           IF PY >= Y0 - 2 AND PY < Y0 + 9
+               PERFORM PLACE-SPOT
+               CALL "DRAW-TEXT" USING STATUS-TEXT SPOT INK
+               PERFORM SHADOW-SPOT
+               CALL "DRAW-TEXT" USING STATUS-TEXT SPOT SHADOW
+               PERFORM INK-BANNER
+           END-IF.
+
+       INSTRUMENT-WORDS.
            MOVE 10 TO X0
            COMPUTE Y0 = SCREEN-H - 16
            IF PY >= Y0 - 2 AND PY < Y0 + 9 AND PX < X0 + 12 * 8 + 2
@@ -330,6 +351,17 @@
                CALL "DRAW-TEXT" USING WORD-SHIELD SPOT SHADOW
                PERFORM INK-IT
            END-IF
+           COMPUTE X0 = 14 + FUNCTION MIN(150, FUNCTION MAX(40,
+                        HULL-MAX * 0.9))
+           MOVE 9 TO Y0
+           IF PY >= Y0 - 2 AND PY < Y0 + 9 AND PX >= X0 - 2
+                   AND PX < X0 + 36
+               PERFORM PLACE-SPOT
+               CALL "DRAW-TEXT" USING WORD-HULL SPOT INK
+               PERFORM SHADOW-SPOT
+               CALL "DRAW-TEXT" USING WORD-HULL SPOT SHADOW
+               PERFORM INK-IT
+           END-IF
            IF LOCK-SIZE > 0
                COMPUTE X0 = FUNCTION INTEGER(LOCK-X - 20 * 8)
                COMPUTE X0 = FUNCTION MAX(4, FUNCTION MIN(
@@ -343,29 +375,6 @@
                    PERFORM INK-IT
                END-IF
            END-IF
-           IF BANNER-AGE >= 0 AND BANNER-AGE < 3.2
-               MOVE 2 TO BIG
-               COMPUTE X0 = FUNCTION INTEGER((SCREEN-W - 24 * 16) / 2)
-               COMPUTE Y0 = FUNCTION INTEGER(SCREEN-H * 0.66)
-               IF PY >= Y0 - 2 AND PY < Y0 + 18
-                   PERFORM PLACE-SPOT
-                   CALL "DRAW-TEXT" USING BANNER-TEXT SPOT INK
-                   PERFORM SHADOW-SPOT
-                   CALL "DRAW-TEXT" USING BANNER-TEXT SPOT SHADOW
-                   PERFORM INK-BANNER
-               END-IF
-               MOVE 1 TO BIG
-               COMPUTE X0 = FUNCTION INTEGER((SCREEN-W - 40 * 8) / 2)
-               COMPUTE Y0 = FUNCTION INTEGER(SCREEN-H * 0.66) - 14
-               IF PY >= Y0 - 2 AND PY < Y0 + 9
-                   PERFORM PLACE-SPOT
-                   CALL "DRAW-TEXT" USING BANNER-SUB SPOT INK
-                   PERFORM SHADOW-SPOT
-                   CALL "DRAW-TEXT" USING BANNER-SUB SPOT SHADOW
-                   PERFORM INK-BANNER
-               END-IF
-           END-IF
-           MOVE 1 TO BIG
            IF BOSS-ON > 0
                COMPUTE X0 = FUNCTION INTEGER((SCREEN-W - 30 * 8) / 2)
                COMPUTE Y0 = SCREEN-H - 21
@@ -376,14 +385,27 @@
                    CALL "DRAW-TEXT" USING BOSS-TEXT SPOT SHADOW
                    PERFORM INK-IT
                END-IF
+           END-IF.
+
+       BANNER-WORDS.
+           MOVE 2 TO BIG
+           COMPUTE X0 = FUNCTION INTEGER((SCREEN-W - 24 * 16) / 2)
+           COMPUTE Y0 = FUNCTION INTEGER(SCREEN-H * 0.66)
+           IF PY >= Y0 - 2 AND PY < Y0 + 18
+               PERFORM PLACE-SPOT
+               CALL "DRAW-TEXT" USING BANNER-TEXT SPOT INK
+               PERFORM SHADOW-SPOT
+               CALL "DRAW-TEXT" USING BANNER-TEXT SPOT SHADOW
+               PERFORM INK-BANNER
            END-IF
-           COMPUTE X0 = FUNCTION INTEGER((SCREEN-W - 30 * 8) / 2)
-           MOVE 8 TO Y0
+           MOVE 1 TO BIG
+           COMPUTE X0 = FUNCTION INTEGER((SCREEN-W - 40 * 8) / 2)
+           COMPUTE Y0 = FUNCTION INTEGER(SCREEN-H * 0.66) - 14
            IF PY >= Y0 - 2 AND PY < Y0 + 9
                PERFORM PLACE-SPOT
-               CALL "DRAW-TEXT" USING STATUS-TEXT SPOT INK
+               CALL "DRAW-TEXT" USING BANNER-SUB SPOT INK
                PERFORM SHADOW-SPOT
-               CALL "DRAW-TEXT" USING STATUS-TEXT SPOT SHADOW
+               CALL "DRAW-TEXT" USING BANNER-SUB SPOT SHADOW
                PERFORM INK-BANNER
            END-IF.
 

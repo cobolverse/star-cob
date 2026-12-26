@@ -77,7 +77,7 @@ function bossParts(game, add) {
 const pad = (s, n) => String(s ?? "").replace(/[^\x20-\x7e]/g, (c) => (c === "…" ? "." : "?")).slice(0, n).padEnd(n);
 const centre = (s, n) => { s = pad(s, n).trimEnd(); const l = Math.floor((n - s.length) / 2); return pad(" ".repeat(Math.max(0, l)) + s, n); };
 
-function hud(game, w, h, { slow = false, paused = false } = {}) {
+function hud(game, w, h, { slow = false, paused = false, title = false } = {}) {
   const s = game.ship, st = game.stats ?? {}, c = game.cam;
   const ret = project(c, w, h, s.x, s.y, s.z + 28) ?? { x: w / 2, y: h / 2 }, ret2 = project(c, w, h, s.x, s.y, s.z + 70) ?? ret;
   // The commit in your sights: the nearest one to the far sight, on the screen.
@@ -109,12 +109,12 @@ function hud(game, w, h, { slow = false, paused = false } = {}) {
     "LOCK-X": lock?.at.x ?? 0, "LOCK-Y": lock?.at.y ?? 0, "LOCK-SIZE": lock ? Math.max(6, Math.min(30, 120 / lock.at.depth * 4)) : 0, "LOCK-RED": lock?.e.red ? 1 : 0,
     "BOSS-ON": b ? 1 : 0, "BOSS-SHIELD-PART": b ? b.shield / 99999 : 0, "BOSS-HULL-PART": b ? b.hull / Math.max(1, b.full) : 0,
     "BUBBLE-X": bubble?.x ?? 0, "BUBBLE-Y": bubble?.y ?? 0, "BUBBLE-R": bubble ? 24 * c.lens * h / 2 / bubble.depth : 0, "BUBBLE-HIT": b?.bubbleHit ?? 0,
-    "BANNER-AGE": game.clock - game.banner.at, FADE: game.state === "dead" || game.state === "won" ? 0.45 : 1,
+    "BANNER-AGE": title ? -1 : game.clock - game.banner.at, FADE: game.state === "dead" || game.state === "won" ? 0.45 : 1, "HUD-ON": title ? 0 : 1,
     "SCORE-TEXT": pad(`SCORE ${String(game.score).padStart(6, "0")}`, 12),
     "INFO-TEXT": pad(`MERGED ${merged}  GUNS ${st.guns ?? 1}`, 22),
     "LABEL-TEXT": centre(label, 40),
     "BANNER-TEXT": centre(game.banner.text, 24), "BANNER-SUB": centre(game.banner.sub, 40),
     "BOSS-TEXT": centre(b ? (b.shield > 0 ? `ORIGIN  SHIELD ${b.shield}` : `ORIGIN  HULL ${b.hull}`) : "", 30),
-    "STATUS-TEXT": centre(status, 30),
+    "STATUS-TEXT": centre(title ? "" : status, 30),
   };
 }
