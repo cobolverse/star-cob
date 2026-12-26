@@ -2,10 +2,15 @@
 
 A 90s rail shooter whose level is the git history of [cobolverse](https://github.com/cobolverse), drawn and run by COBOL.
 
+**Play it: [cobolverse.github.io/star-cob](https://cobolverse.github.io/star-cob/)**
+
+![COB-1 over the punched-card ground, a day's banner, and the commit in its sights](site/card.jpg)
+
 You fly COB-1 through the organization's newest commits, oldest first. Every enemy is a commit, shaped by what kind of
 change it is. Shoot one and it is merged into your history, on the left, and powers you up. The red ones broke CI: they
 power you down until you click them to revert them. Commits that get past you wait on a side branch; click one to
-cherry-pick it. Each day of commits has its own sky, and the organization's public events are on the way too: stars to
+cherry-pick it. Each day of commits has its own sky and opens with a gate: fly through for a full shield, and if you go
+down, you go on from the last gate you passed, history and all. The organization's public events are on the way too: stars to
 pick up, releases to fly through, issues that are mines, new repositories that stand by the side.
 
 At the end, ORIGIN guards main with a shield of 99999. Every shot that hits it takes off one.

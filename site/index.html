@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Cob: fly through cobolverse's history, in COBOL</title>
+<meta name="description" content="A 90s rail shooter whose level is the git history of the cobolverse organization. Shoot a commit to merge it. The rules and the pictures are COBOL, and you can edit them while you fly.">
+<meta property="og:title" content="Star Cob">
+<meta property="og:description" content="Fly through cobolverse's git history. Shoot a commit to merge it. Edit the COBOL that runs your ship, and the boss.">
+<meta property="og:image" content="https://cobolverse.github.io/star-cob/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23081026'/><path d='M16 5l5 15h-10z' fill='%23f2e6c4'/><path d='M4 19h24v3H4z' fill='%23f2e6c4'/><path d='M6 17l2 7M26 17l-2 7' stroke='%23ff8a2b' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header id="bar">
+    <h1 id="logo-small">STAR COB</h1>
+    <p id="tag">The level is <a href="https://github.com/cobolverse">cobolverse</a>'s git history. The rules and the pictures are COBOL.</p>
+    <div id="buttons">
+      <button id="pause" type="button" aria-keyshortcuts="P">Pause</button>
+      <button id="mute" type="button" aria-pressed="false">Sound on</button>
+      <button id="full" type="button">Full screen</button>
+      <button id="code-toggle" type="button" aria-pressed="true">Code</button>
+    </div>
+  </header>
+
+  <section id="history" aria-label="Your history">
+    <div id="history-head">
+      <h2><span class="cmd">git log --graph</span> <span id="branch">main</span></h2>
+      <p id="history-count">Nothing merged yet. Shoot a commit to merge it.</p>
+    </div>
+    <dl id="stats"></dl>
+    <p id="history-help">Click a <b class="bad">red</b> node to revert it. Click a commit on the <b class="side">side branch</b> to cherry-pick it.</p>
+    <ol id="graph" aria-live="polite"></ol>
+  </section>
+
+  <section id="stage" aria-label="The game">
+    <div id="bezel">
+      <canvas id="screen" role="img" aria-label="The game, drawn by COBOL on your graphics card" tabindex="0"></canvas>
+      <div id="title" class="overlay">
+        <div class="sky" aria-hidden="true"></div>
+        <div class="title-card">
+          <p class="kicker">A cobgl game</p>
+          <h2 class="logo" aria-label="Star Cob"><span>STAR</span><span>COB</span></h2>
+          <p class="blurb">Fly COB-1 through <b id="title-count">the last commits</b> of <b>cobolverse</b>, oldest first. Every enemy is a commit: shoot it to merge it into your history and it powers you up. The <b class="bad">red</b> ones broke CI. At the end, ORIGIN guards main.</p>
+          <button id="start" type="button">Press start</button>
+          <ul class="keys">
+            <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly</li>
+            <li><kbd>Space</kbd> fire</li>
+            <li><kbd>Shift</kbd> boost, <kbd>X</kbd> brake</li>
+            <li><kbd>P</kbd> pause</li>
+          </ul>
+          <p class="small">A gamepad works too. While you type in the COBOL, time runs at a third of its speed.</p>
+          <p class="small" id="touch-help">On a touch screen, hold the picture and drag to fly. It fires while you hold.</p>
+        </div>
+      </div>
+      <div id="paused" class="overlay" hidden><p>Paused</p><p class="small">Press <kbd>P</kbd> or click the picture to go on.</p></div>
+      <div id="end" class="overlay" hidden>
+        <div class="end-card">
+          <h2 id="end-title">MAIN IS GREEN</h2>
+          <p id="end-what"></p>
+          <dl id="end-stats"></dl>
+          <div class="end-buttons">
+            <button id="again" type="button">Fly again</button>
+            <button id="retry-boss" type="button" hidden></button>
+            <button id="end-share" type="button">Copy a link to my COBOL</button>
+          </div>
+        </div>
+      </div>
+      <p id="sorry" hidden></p>
+    </div>
+  </section>
+
+  <section id="code" aria-label="The COBOL">
+    <div id="tabs" role="tablist" aria-label="Programs"></div>
+    <p id="what"></p>
+    <div id="src"></div>
+    <p id="said" role="status"></p>
+    <div id="dials"></div>
+    <div id="tools">
+      <button id="undo" type="button" disabled>Undo my changes here</button>
+      <button id="share" type="button">Copy a link to my COBOL</button>
+    </div>
+    <footer>Rendered by <a href="https://github.com/cobolverse/cobgl">cobgl</a>, a COBOL compiler for your GPU. <a href="https://github.com/cobolverse/star-cob">Source</a>. Part of <a href="https://cobolverse.github.io/">cobolverse</a>.</footer>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
