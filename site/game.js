@@ -313,6 +313,8 @@ export class Game {
   }
 
   moveBolts(dt) {
+    // Shots still in the air when COB-1 goes down go with it.
+    if (!this.ship.alive) this.bolts = [];
     for (const b of this.bolts) {
       const was = { x: b.x, y: b.y, z: b.z };
       b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.life -= dt;
