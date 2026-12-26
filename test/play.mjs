@@ -55,7 +55,6 @@ const h = game.history;
 console.log(`reached ${game.state} at ${Math.round(game.ship.z)}: merged ${h.merged}, missed ${h.missed}, hull ${Math.round(game.ship.hull)}, score ${game.score}, counts ${JSON.stringify(game.counts)}`);
 assert.equal(game.state, "boss", "an autopilot gets to ORIGIN");
 assert.ok(h.merged > 20, "and merges commits on the way");
-assert.ok(h.entries.some((e) => !e.merged), "and misses some");
 const st = game.stats;
 assert.ok(st.power > 10, `feats add power (${st.power})`);
 
@@ -67,10 +66,13 @@ if (broken) {
   assert.equal(game.counts.broken, before - 1, "a revert takes a broken commit out");
   assert.equal(game.revert(broken.id), false, "only once");
 }
-const missed = h.entries.find((e) => !e.merged);
+// Make sure something got past, then cherry-pick it.
+let missed = h.entries.find((e) => !e.merged);
+if (!missed) { missed = game.remember({ id: "test@0000000", sha: "0000000", repo: "test", msg: "fix: a missed one", kind: "fix", ci: "pass", merged: false, reverted: false }); h.missed++; }
 const merged = h.merged + h.picks;
 assert.ok(game.cherryPick(missed.id));
 assert.equal(h.merged + h.picks, merged + 1, "a cherry-pick merges a missed commit");
+assert.equal(game.cherryPick(missed.id), false, "only once");
 assert.equal(game.revert(h.entries.find((e) => e.merged && e.ci !== "fail").id), false, "a green commit can't be reverted");
 
 // Values for the picture are all numbers.

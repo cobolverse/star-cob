@@ -115,11 +115,32 @@ results.push(await visit("fly, merge, revert, cherry-pick, and edit ORIGIN's shi
   await page.evaluate(() => starCob.advance(0.6, { weave: false }));
   await page.waitForTimeout(400);
   await shot(page, "4b-hull");
+  // Half its hull gone, ORIGIN fires spirals.
+  await page.evaluate(() => { while (starCob.game.boss.phase < 3 && starCob.game.state === "boss") starCob.advance(0.5, { weave: false }); });
+  await page.waitForTimeout(500);
+  await shot(page, "4c-spirals");
   await page.evaluate(() => starCob.advance(60, { weave: false }));
   await until(page, () => ["winning", "won"].includes(starCob.game.state), null, 30000);
   await until(page, () => starCob.mode === "over", null, 20000);
   await shotPage(page, "5-won");
   assert.equal(await page.locator("#end-title").textContent(), "MAIN IS GREEN");
+}));
+results.push(await visit("go down, and go on from the last gate", big, async (page) => {
+  await page.locator("#start").click();
+  await page.evaluate(() => { while (!starCob.game.checkpoint && starCob.game.state === "play") starCob.advance(1); });
+  const gate = await page.evaluate(() => starCob.game.checkpoint);
+  assert.ok(gate, "a day's gate is a checkpoint");
+  const rows = await page.evaluate(() => starCob.game.history.rows.length);
+  await page.evaluate(() => { starCob.game.ship.hull = 0; });
+  await until(page, () => starCob.mode === "over", null, 30000);
+  assert.equal(await page.locator("#end-title").textContent(), "HULL BREACH");
+  await shotPage(page, "7-lost");
+  await page.locator("#retry-boss").click();
+  assert.equal(await page.evaluate(() => starCob.game.state), "play");
+  assert.equal(await page.evaluate(() => starCob.game.history.rows.length), rows, "the history comes along");
+  await page.locator("#pause").click();
+  assert.ok(await page.locator("#paused").isVisible(), "the game pauses");
+  await shot(page, "8-paused");
 }));
 results.push(await visit("a phone", { width: 390, height: 844 }, async (page) => {
   await shotPage(page, "6-phone");
