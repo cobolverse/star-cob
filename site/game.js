@@ -279,7 +279,8 @@ export class Game {
       }
       if (ahead < -18) {
         e.alive = false;
-        if (e.commit) { this.remember(this.entryOf(e)); this.history.missed++; this.log.push({ what: "missed", enemy: e }); }
+        // Once COB-1 is down, the history stops: nothing more gets past it.
+        if (e.commit && s.alive) { this.remember(this.entryOf(e)); this.history.missed++; this.log.push({ what: "missed", enemy: e }); }
       }
     }
     this.enemies = this.enemies.filter((e) => e.alive);

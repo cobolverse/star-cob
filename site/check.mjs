@@ -133,6 +133,7 @@ results.push(await visit("go down, and go on from the last gate", big, async (pa
   const rows = await page.evaluate(() => starCob.game.history.rows.length);
   await page.evaluate(() => { starCob.game.ship.hull = 0; });
   await until(page, () => starCob.mode === "over", null, 30000);
+  assert.equal(await page.evaluate(() => starCob.game.history.rows.length), rows, "nothing is added to the history once you are down");
   assert.equal(await page.locator("#end-title").textContent(), "HULL BREACH");
   await shotPage(page, "7-lost");
   await page.locator("#retry-boss").click();

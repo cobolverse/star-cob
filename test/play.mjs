@@ -115,4 +115,11 @@ assert.ok(Math.abs(cp.ship.z - where.z) < 30, "and you start at the gate");
 play(cp, 5);
 assert.equal(cp.state, "play");
 console.log(`checkpoint: ${where.name} at ${Math.round(where.z)}`);
+
+// Going down stops the history: what flies past a wreck isn't missed.
+const before = cp.history.rows.length;
+cp.ship.hull = 0;
+play(cp, 6, { shoot: false });
+assert.ok(["dying", "dead"].includes(cp.state), cp.state);
+assert.equal(cp.history.rows.length, before, "no misses after you are down");
 console.log("play: ok");
