@@ -94,7 +94,7 @@ results.push(await visit("fly, merge, revert, cherry-pick, and edit ORIGIN's shi
   await until(page, () => starCob.game.ship.hull > 9000, null, 10000);
   await page.locator("#screen").click();
   // Straight to ORIGIN, with the history kept.
-  await page.evaluate(() => starCob.start({ atBoss: true }));
+  await page.evaluate(() => starCob.toBoss());
   await page.evaluate(() => starCob.advance(9, { weave: false }));
   await until(page, () => starCob.game.boss?.arrived, null, 60000);
   await page.evaluate(() => starCob.advance(2, { weave: false }));

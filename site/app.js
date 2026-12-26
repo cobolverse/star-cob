@@ -73,21 +73,23 @@ function counts() {
   const h = game.history, picked = h.picks, n = h.merged + picked;
   $("#history-count").textContent = n || h.missed ? `${n} merged${picked ? ` (${picked} picked)` : ""} · ${h.entries.filter((e) => !e.merged).length} unmerged · ${h.reverts} reverted` : "Nothing merged yet. Shoot a commit to merge it.";
 }
-function start({ atBoss = false } = {}) {
+function start({ from = null } = {}) {
   startSound();
-  const keep = atBoss && game ? game.history : null;
+  const keep = from && game ? game.history : null;
   game = rules(new Game(level));
-  if (atBoss) { game.history = keep; game.reset({ atBoss: true }); game.counts = game.count(); }
+  if (from) { game.history = keep; game.reset({ from }); game.counts = game.count(); }
   base = null;
   mode = "play"; paused = false; startedAt = performance.now();
   $("#title").hidden = true; $("#end").hidden = true; $("#paused").hidden = true;
   graph.draw(game.history); counts();
-  startMusic();
+  startMusic({ boss: from?.z === "boss" });
+  callBoss(false);
   $("#screen").focus();
 }
 $("#start").onclick = () => start();
 $("#again").onclick = () => start();
-$("#retry-boss").onclick = () => start({ atBoss: true });
+let lastCheckpoint = null;
+$("#retry-boss").onclick = () => start({ from: lastCheckpoint });
 
 /* ---- input: keys and a gamepad */
 const down = new Set();
@@ -189,7 +191,9 @@ function end(g) {
   const rows = [["Score", g.score.toLocaleString("en-US")], ["Shot and merged", h.merged], ["Cherry-picked", h.picks], ["Reverted", h.reverts], ["Got past you", h.entries.filter((e) => !e.merged).length],
     ["Broken commits left", g.counts.broken], ["Edits to the COBOL", edits], ["Time", `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`]];
   $("#end-stats").innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
-  $("#retry-boss").hidden = !g.boss || won;
+  lastCheckpoint = g.checkpoint;
+  $("#retry-boss").hidden = !g.checkpoint || won;
+  $("#retry-boss").textContent = g.checkpoint?.z === "boss" ? "Try ORIGIN again" : g.checkpoint ? `Go on from ${g.checkpoint.name}` : "";
   $("#end").hidden = false;
   $("#again").focus();
 }
@@ -312,4 +316,4 @@ function advance(seconds, { fire = true, weave = true } = {}) {
     react(game);
   }
 }
-window.starCob = { advance, get game() { return game; }, get demo() { return demo; }, get mode() { return mode; }, stage, start, show, get page() { return page; }, level, pause, say };
+window.starCob = { advance, toBoss: () => start({ from: { z: "boss", name: "ORIGIN" } }), get game() { return game; }, get demo() { return demo; }, get mode() { return mode; }, stage, start, show, get page() { return page; }, level, pause, say };

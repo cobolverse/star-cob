@@ -98,4 +98,19 @@ const plain = new Game(level);
 plain.rules.PILOT = load(cob("PILOT")); plain.rules.BOSS = load(cob("BOSS"));
 play(plain, 400, { dodge: false });
 console.log(`plain pilot: ${plain.state} at ${Math.round(plain.ship.z)} of ${Math.round(level.boss)}, merged ${plain.history.merged}`);
+
+// A checkpoint: after a day's gate, going on starts there, with the history kept.
+const cp = new Game(level);
+cp.rules.PILOT = load(cob("PILOT")); cp.rules.BOSS = load(cob("BOSS"));
+cp.fresh.PILOT.add("HULL");
+cp.rules.PILOT = load(withDial(cob("PILOT"), compile(cob("PILOT"), { target: "js" }).dials.find((d) => d.name === "HULL"), 9999));
+play(cp, 300, { edit: (g) => { if (g.checkpoint) g.stop = true; } });
+assert.ok(cp.checkpoint, "the first day's gate is a checkpoint");
+const rows = cp.history.rows.length, where = cp.checkpoint;
+cp.reset({ from: where });
+assert.equal(cp.history.rows.length, rows, "the history is kept");
+assert.ok(Math.abs(cp.ship.z - where.z) < 30, "and you start at the gate");
+play(cp, 5);
+assert.equal(cp.state, "play");
+console.log(`checkpoint: ${where.name} at ${Math.round(where.z)}`);
 console.log("play: ok");

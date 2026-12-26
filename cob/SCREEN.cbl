@@ -259,15 +259,15 @@
            PERFORM ONE-BAR.
 
        BOSS-BARS.
-           COMPUTE W = FUNCTION MIN(260, SCREEN-W * 0.6)
+           COMPUTE W = FUNCTION MIN(260, SCREEN-W * 0.55)
            COMPUTE X0 = (SCREEN-W - W) / 2
-           COMPUTE Y0 = SCREEN-H - 30
+           COMPUTE Y0 = SCREEN-H - 52
            MOVE BOSS-SHIELD-PART TO PART
            MOVE 0.55 TO BAR-R
            MOVE 0.75 TO BAR-G
            MOVE 1.00 TO BAR-B
            PERFORM ONE-BAR
-           COMPUTE Y0 = SCREEN-H - 40
+           COMPUTE Y0 = SCREEN-H - 60
            MOVE BOSS-HULL-PART TO PART
            MOVE 1.00 TO BAR-R
            MOVE 0.25 TO BAR-G
@@ -377,7 +377,7 @@
            END-IF
            IF BOSS-ON > 0
                COMPUTE X0 = FUNCTION INTEGER((SCREEN-W - 30 * 8) / 2)
-               COMPUTE Y0 = SCREEN-H - 21
+               COMPUTE Y0 = SCREEN-H - 43
                IF PY >= Y0 - 2 AND PY < Y0 + 9
                    PERFORM PLACE-SPOT
                    CALL "DRAW-TEXT" USING BOSS-TEXT SPOT INK

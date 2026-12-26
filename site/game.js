@@ -31,8 +31,9 @@ export class Game {
     this.reset();
   }
 
-  reset({ atBoss = false } = {}) {
-    const keep = atBoss ? this.history : null;
+  /** Start over: from the beginning, or `from` a checkpoint ({ z, name } of a gate, or z "boss"), keeping your history. */
+  reset({ from = null } = {}) {
+    const keep = from ? this.history : null, atBoss = from?.z === "boss";
     this.state = "play";
     this.clock = 0;
     this.ship = { x: 0, y: 14, z: 0, vx: 0, vy: 0, roll: 0, pitch: 0, hull: 100, shield: 60, sinceHit: 9, cooldown: 0, alive: true };
@@ -55,12 +56,16 @@ export class Game {
     this.log = [];                    // what happened this frame, for the sound and the page
     this.ended = null;
     this.startedAt = 0;
-    if (atBoss) {
-      this.ship.z = this.level.boss - 200;
-      this.next = this.level.things.findIndex((t) => t.z > this.ship.z + AHEAD);
+    this.checkpoint = from;
+    if (from) {
+      const z = atBoss ? this.level.boss - 200 : from.z - 20;
+      this.ship.z = z;
+      this.next = this.level.things.findIndex((t) => t.z > z + (atBoss ? 260 : 25));
       if (this.next < 0) this.next = this.level.things.length;
-      this.bannerNext = this.level.banners.length - 1;
-      this.cam.z = this.ship.z - 11.5;
+      this.bannerNext = this.level.banners.findIndex((b) => b.z > z + 40);
+      if (this.bannerNext < 0) this.bannerNext = this.level.banners.length;
+      this.cam.z = z - 11.5;
+      if (!atBoss) this.say(from.name, "GOING ON FROM HERE");
     }
   }
 
@@ -329,6 +334,7 @@ export class Game {
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.life -= dt;
       if (s.alive && near(s, was, p) < SHIP_R + 0.5) { p.life = 0; this.hit(p.damage); this.burst(p.x, p.y, p.z, [1, 0.5, 0.3], 8, 0.3); }
       if (p.z < this.cam.z) p.life = 0;
+      if (this.roll() < 0.35) this.spark({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, life: 0.14, colour: [1, 0.35, 0.15], size: 1.1 });
     }
     this.shots = this.shots.filter((p) => p.life > 0);
   }
@@ -374,6 +380,7 @@ export class Game {
   throughGate(p) {
     this.ship.shield = Math.max(this.ship.shield, this.stats?.maxShield ?? 60);
     this.score += 2000;
+    this.checkpoint = { z: p.z, name: p.gate.title };
     if (p.gate.day) this.say("SHIELD FULL", `THROUGH TO ${p.gate.title}`);
     else this.say(`RELEASE ${p.gate.title ?? ""}`.slice(0, 24), `${p.gate.repo.toUpperCase()}: SHIELD FULL`);
     this.burst(p.x, p.y, p.z, p.tint, 40, 0.8);
@@ -415,6 +422,7 @@ export class Game {
     this.state = "boss";
     this.boss = { x: 0, y: 17, z: this.ship.z + 260, arrived: false, shield: 99999, hull: 2400, full: 2400, phase: 1, flash: 0, bubbleHit: 0, spin: 0, sway: { x: 0, y: 0 }, dying: 0, since: this.clock };
     this.fresh.BOSS = new Set(["SHIELD", "HULL"]);
+    this.checkpoint = { z: "boss", name: "ORIGIN" };
     this.say("ORIGIN", "THE GUARDIAN OF MAIN. ITS SHIELD IS 99999");
     this.log.push({ what: "boss" });
   }
