@@ -287,6 +287,7 @@ export class Game {
       if (p.spinning) p.roll = (p.roll ?? 0) + dt * p.spinning;
       if (p.gate && !p.passed && p.z < s.z) {
         p.passed = true;
+        if (p.gate.day) this.checkpoint = { z: p.z, name: p.gate.title };
         if (Math.hypot(s.x - p.x, s.y - p.y) < 8.5) this.throughGate(p);
       }
     }
@@ -380,7 +381,6 @@ export class Game {
   throughGate(p) {
     this.ship.shield = Math.max(this.ship.shield, this.stats?.maxShield ?? 60);
     this.score += 2000;
-    this.checkpoint = { z: p.z, name: p.gate.title };
     if (p.gate.day) this.say("SHIELD FULL", `THROUGH TO ${p.gate.title}`);
     else this.say(`RELEASE ${p.gate.title ?? ""}`.slice(0, 24), `${p.gate.repo.toUpperCase()}: SHIELD FULL`);
     this.burst(p.x, p.y, p.z, p.tint, 40, 0.8);
@@ -432,7 +432,7 @@ export class Game {
     const want = s.z + 80;
     b.z = b.arrived ? want : Math.max(want, b.z - 70 * dt);
     if (b.z <= want + 0.5) b.arrived = true;
-    b.flash = Math.max(0, b.flash - dt * 5); b.bubbleHit = Math.max(0, b.bubbleHit - dt * 3);
+    b.flash = Math.max(0, b.flash - dt * 9); b.bubbleHit = Math.max(0, b.bubbleHit - dt * 3);
     if (!B) return;
     const L = B.L;
     Object.assign(L, { DT: b.arrived ? dt : 0, CLOCK: this.clock, HITS_IN: this.bossHits, DAMAGE_IN: Math.round(this.bossDamage), SHIELD_NOW: b.shield, HULL_NOW: b.hull,

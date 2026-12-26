@@ -8,7 +8,7 @@ import { pretty } from "./kinds.js";
 export const MOST = 192, SPARKS = 384;
 const things = new Float32Array(MOST * 4), turns = new Float32Array(MOST * 4), tints = new Float32Array(MOST * 4);
 const sparkAt = new Float32Array(SPARKS * 4), sparkLook = new Float32Array(SPARKS * 4);
-const PLAYER = [0.93, 0.88, 0.74];
+const PLAYER = [1.0, 0.95, 0.82];
 
 /** Where a point lands on the screen, in pixels from the bottom left, or null if behind. */
 export function project(cam, w, h, x, y, z) {
@@ -63,7 +63,7 @@ export function frameValues(game, w, h, extra = {}) {
 function bossParts(game, add) {
   const b = game.boss, at = game.bossAt, tint = [0.42, 0.40, 0.52], d = b.dying, wob = d ? Math.sin(game.clock * 30) * d * 0.02 : 0;
   const p = (dx, dy, dz) => ({ x: at.x + dx, y: at.y + dy, z: at.z + dz });
-  const fl = b.flash * 0.8;
+  const fl = b.flash * 0.3;
   add(KIND.FIN, { ...p(13, 2, 2), roll: -0.25 + wob }, [0.55, 0.20, 0.30], fl);
   add(KIND.FIN, { ...p(-13, 2, 2), roll: Math.PI + 0.25 - wob }, [0.55, 0.20, 0.30], fl);
   add(KIND.CORE, { ...p(0, 0, 0), roll: wob }, tint, fl);
@@ -89,12 +89,12 @@ function hud(game, w, h, { slow = false, paused = false, title = false } = {}) {
     const d = Math.hypot(at.x - ret2.x, at.y - ret2.y);
     if (d < best + 40 / at.depth * 30) { best = d; lock = { e, at }; }
   }
-  let label = "";
+  let label = "", sub = "";
   if (lock) {
     const e = lock.e;
-    if (e.commit) label = `${e.commit.sha} ${e.commit.repo}${e.red ? " CI FAILED" : ""}: ${pretty(e.commit.msg)}`;
-    else if (e.event?.type === "issue") label = `ISSUE #${e.event.n} ${e.event.repo}: ${e.event.title}`;
-    else if (e.event?.type === "pr") label = `PR #${e.event.n} ${e.event.repo}: ${e.event.title}`;
+    if (e.commit) { label = `${e.commit.sha} ${e.commit.repo}${e.red ? "  CI FAILED" : ""}`; sub = pretty(e.commit.msg); }
+    else if (e.event?.type === "issue") { label = `ISSUE #${e.event.n} ${e.event.repo}`; sub = e.event.title; }
+    else if (e.event?.type === "pr") { label = `PULL REQUEST #${e.event.n} ${e.event.repo}`; sub = e.event.title; }
     else if (e.event?.type === "star") label = `A STAR FOR ${e.event.repo}`;
     else if (e.event?.type === "fork") label = `A FORK OF ${e.event.repo}`;
   }
@@ -112,7 +112,7 @@ function hud(game, w, h, { slow = false, paused = false, title = false } = {}) {
     "BANNER-AGE": title ? -1 : game.clock - game.banner.at, FADE: game.state === "dead" || game.state === "won" ? 0.45 : 1, "HUD-ON": title ? 0 : 1,
     "SCORE-TEXT": pad(`SCORE ${String(game.score).padStart(6, "0")}`, 12),
     "INFO-TEXT": pad(`MERGED ${merged}  GUNS ${st.guns ?? 1}`, 22),
-    "LABEL-TEXT": centre(label, 40),
+    "LABEL-TEXT": centre(label, 40), "LABEL-SUB": centre(sub, 40),
     "BANNER-TEXT": centre(game.banner.text, 24), "BANNER-SUB": centre(game.banner.sub, 40),
     "BOSS-TEXT": centre(b ? (b.shield > 0 ? `ORIGIN  SHIELD ${b.shield}` : `ORIGIN  HULL ${b.hull}`) : "", 30),
     "STATUS-TEXT": centre(title ? "" : status, 30),

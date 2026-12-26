@@ -16,7 +16,7 @@
           88 SUN-Y-RANGE       VALUE -1 THRU 1.
        01 SUN-Z                COMP-1 VALUE -0.40.
           88 SUN-Z-RANGE       VALUE -1 THRU 1.
-       01 AMBIENT              COMP-1 VALUE 0.34.
+       01 AMBIENT              COMP-1 VALUE 0.42.
           88 AMBIENT-RANGE     VALUE 0 THRU 1.
        01 FOG-START            COMP-1 VALUE 160.
           88 FOG-START-RANGE   VALUE 0 THRU 600.
@@ -173,7 +173,9 @@
 
        PAINT.
       *    1 is the ship's own colour, 2 its dark trim, 3 glass,
-      *    4 a light that is never in shadow, 5 bare metal.
+      *    4 a light in its own colour, 5 bare metal, 6 white-hot,
+      *    7 warning red and 8 orange paint. 4, 6 and 7 shine by
+      *    themselves, so the sun doesn't shade them.
            EVALUATE HUE
                WHEN 1
                    MOVE T-R(THING-NO + 1) TO FACE-R
@@ -187,16 +189,28 @@
                    MOVE 0.20 TO FACE-R
                    MOVE 0.55 TO FACE-G
                    MOVE 0.95 TO FACE-B
+               WHEN 4
+                   COMPUTE FACE-R = 0.5 + 0.5 * T-R(THING-NO + 1)
+                   COMPUTE FACE-G = 0.5 + 0.5 * T-G(THING-NO + 1)
+                   COMPUTE FACE-B = 0.5 + 0.5 * T-B(THING-NO + 1)
                WHEN 5
                    MOVE 0.78 TO FACE-R
                    MOVE 0.76 TO FACE-G
                    MOVE 0.70 TO FACE-B
+               WHEN 6
+                   MOVE 1.00 TO FACE-R
+                   MOVE 0.96 TO FACE-G
+                   MOVE 0.82 TO FACE-B
+               WHEN 7
+                   MOVE 1.00 TO FACE-R
+                   MOVE 0.28 TO FACE-G
+                   MOVE 0.16 TO FACE-B
                WHEN OTHER
-                   COMPUTE FACE-R = 0.5 + 0.5 * T-R(THING-NO + 1)
-                   COMPUTE FACE-G = 0.5 + 0.5 * T-G(THING-NO + 1)
-                   COMPUTE FACE-B = 0.5 + 0.5 * T-B(THING-NO + 1)
+                   MOVE 1.00 TO FACE-R
+                   MOVE 0.50 TO FACE-G
+                   MOVE 0.12 TO FACE-B
            END-EVALUATE
-           IF HUE NOT = 4
+           IF HUE NOT = 4 AND HUE NOT = 6 AND HUE NOT = 7
                COMPUTE FACE-R = FACE-R * (AMBIENT + (1 - AMBIENT) * LIT)
                COMPUTE FACE-G = FACE-G * (AMBIENT + (1 - AMBIENT) * LIT)
                COMPUTE FACE-B = FACE-B * (AMBIENT + (1 - AMBIENT) * LIT)

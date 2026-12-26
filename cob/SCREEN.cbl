@@ -90,6 +90,7 @@
           05 SCORE-TEXT        PIC X(12).
           05 INFO-TEXT         PIC X(22).
           05 LABEL-TEXT        PIC X(40).
+          05 LABEL-SUB         PIC X(40).
           05 BANNER-TEXT       PIC X(24).
           05 BANNER-SUB        PIC X(40).
           05 BOSS-TEXT         PIC X(30).
@@ -366,12 +367,20 @@
                COMPUTE X0 = FUNCTION INTEGER(LOCK-X - 20 * 8)
                COMPUTE X0 = FUNCTION MAX(4, FUNCTION MIN(
                        SCREEN-W - 40 * 8 - 4, X0))
-               COMPUTE Y0 = FUNCTION INTEGER(LOCK-Y - LOCK-SIZE - 12)
+               COMPUTE Y0 = FUNCTION INTEGER(LOCK-Y + LOCK-SIZE + 13)
                IF PY >= Y0 - 2 AND PY < Y0 + 9
                    PERFORM PLACE-SPOT
                    CALL "DRAW-TEXT" USING LABEL-TEXT SPOT INK
                    PERFORM SHADOW-SPOT
                    CALL "DRAW-TEXT" USING LABEL-TEXT SPOT SHADOW
+                   PERFORM INK-LABEL
+               END-IF
+               COMPUTE Y0 = Y0 - 10
+               IF PY >= Y0 - 2 AND PY < Y0 + 9
+                   PERFORM PLACE-SPOT
+                   CALL "DRAW-TEXT" USING LABEL-SUB SPOT INK
+                   PERFORM SHADOW-SPOT
+                   CALL "DRAW-TEXT" USING LABEL-SUB SPOT SHADOW
                    PERFORM INK-IT
                END-IF
            END-IF
@@ -429,6 +438,22 @@
                MOVE 0.96 TO R
                MOVE 0.96 TO G
                MOVE 0.88 TO B
+           END-IF.
+
+       INK-LABEL.
+           IF SHADOW > 0.5
+               COMPUTE R = R * 0.15
+               COMPUTE G = G * 0.15
+               COMPUTE B = B * 0.18
+           END-IF
+           IF INK > 0.5
+               IF LOCK-RED > 0
+                   MOVE 1.00 TO R
+                   MOVE 0.35 TO G
+                   MOVE 0.30 TO B
+               ELSE
+                   PERFORM HUD-INK
+               END-IF
            END-IF.
 
        INK-BANNER.
