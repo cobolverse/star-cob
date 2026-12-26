@@ -18,3 +18,9 @@ export function kindOf(message, parents = 1) {
   if (/\b(add|adds|added|new|support|implement|introduce|make|let)\b/.test(low)) return "feat";
   return "chore";
 }
+
+/** A commit message as the game shows it: a merge says which pull request, and not the branch. */
+export function pretty(message) {
+  const m = /^Merge pull request #(\d+) from \S+/i.exec(message);
+  return m ? `Merge pull request #${m[1]}` : message;
+}

@@ -36,7 +36,7 @@ export const dayName = (iso) => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8,
  * is and where it came from. `most` keeps the newest commits only, so a level stays a few
  * minutes long.
  */
-export function buildLevel(snapshot, { most = 200 } = {}) {
+export function buildLevel(snapshot, { most = 160 } = {}) {
   const roll = dice(snapshot.made ?? "star cob");
   const commits = snapshot.commits.slice(-most);
   const things = [], banners = [], days = [];
@@ -48,10 +48,10 @@ export function buildLevel(snapshot, { most = 200 } = {}) {
     const form = wave[0].kind === "merge" && wave.length === 1 ? "solo" : FORMS[Math.floor(roll() * FORMS.length)];
     const cx = (roll() * 2 - 1) * 12, cy = 9 + roll() * 12, side = roll() < 0.5 ? -1 : 1;
     wave.forEach((c, i) => {
-      things.push({ type: "commit", commit: c, z: z + i * 13, form, slot: i, of: wave.length, cx, cy, side });
-      placed.push([c.at, z + i * 13]);
+      things.push({ type: "commit", commit: c, z: z + i * 12, form, slot: i, of: wave.length, cx, cy, side });
+      placed.push([c.at, z + i * 12]);
     });
-    z += 80 + wave.length * 13;
+    z += 46 + wave.length * 12;
     wave = [];
   };
   for (const c of commits) {
@@ -60,6 +60,8 @@ export function buildLevel(snapshot, { most = 200 } = {}) {
       lastDay = day(c.at);
       const all = commits.filter((d) => day(d.at) === lastDay);
       days.push({ at: lastDay, z: z - 40, sky: days.length % SKIES.length });
+      // Each new day opens with a gate: fly through it for a full shield.
+      if (days.length > 1) things.push({ type: "gate", event: { repo: "cobolverse", title: dayName(c.at), day: true }, z: z + 10, x: 0, y: 15 });
       banners.push({ z: z - 30, text: dayName(c.at), sub: `${all.length} COMMIT${all.length === 1 ? "" : "S"} TO ${new Set(all.map((d) => d.repo)).size} REPOSITOR${new Set(all.map((d) => d.repo)).size === 1 ? "Y" : "IES"}` });
       z += 50;
     }
@@ -78,7 +80,8 @@ export function buildLevel(snapshot, { most = 200 } = {}) {
     while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (placed[mid][0] <= at) lo = mid; else hi = mid; }
     return placed[lo][1] + 5;
   };
-  for (const e of snapshot.events ?? []) {
+  const first = commits[0]?.at ?? "";
+  for (const e of (snapshot.events ?? []).filter((e) => e.at >= first)) {
     const ez = where(e.at), x = (roll() * 2 - 1) * 16, y = 8 + roll() * 14;
     if (e.type === "star") things.push({ type: "star", event: e, z: ez, x, y });
     else if (e.type === "release") things.push({ type: "gate", event: e, z: ez + 15, x: 0, y: 15 });
@@ -91,6 +94,5 @@ export function buildLevel(snapshot, { most = 200 } = {}) {
   for (let m = 120; m < end + 400; m += 70 + roll() * 70) things.push({ type: "monolith", z: m, x: (roll() < 0.5 ? -1 : 1) * (32 + roll() * 30), y: 0, turn: roll() * 0.6 - 0.3 });
   things.sort((a, b) => a.z - b.z);
   banners.push({ z: end + 40, text: "HEAD -> MAIN", sub: "ORIGIN GUARDS THE NEWEST COMMIT" });
-  const first = commits[0]?.at, last = commits.at(-1)?.at;
-  return { things, banners, days, end, boss: end + 160, commits, from: first, to: last, org: snapshot.org ?? "cobolverse", made: snapshot.made };
+  return { things, banners, days, end, boss: end + 160, commits, from: first, to: commits.at(-1)?.at, org: snapshot.org ?? "cobolverse", made: snapshot.made };
 }

@@ -3,12 +3,12 @@
 // moves things, and asks them. It draws nothing; app.js turns what it holds into the tables
 // the picture programs read.
 import { KIND } from "./models.js";
-import { KINDS } from "./kinds.js";
+import { KINDS, pretty } from "./kinds.js";
 import { SHAPE_OF, SKIES, BOSS_SKY, pen, dice } from "./level.js";
 
 export const CODE = Object.fromEntries(KINDS.map((k, i) => [k, i + 1]));
 const BOUND_X = 24, LOW = 4, HIGH = 28, AHEAD = 280, SHIP_R = 1.7;
-const HP = { feat: 20, fix: 20, perf: 30, test: 30, docs: 10, ci: 30, refactor: 20, merge: 80, chore: 10 };
+const HP = { feat: 20, fix: 20, perf: 30, test: 30, docs: 10, ci: 30, refactor: 20, merge: 50, chore: 10 };
 const WORTH = { feat: 100, fix: 100, perf: 120, test: 120, docs: 80, ci: 120, refactor: 100, merge: 300, chore: 60 };
 const RED = [1.0, 0.18, 0.16];
 
@@ -115,7 +115,7 @@ export class Game {
       else if (t.type === "gate") this.props.push({ kind: KIND.GATE, x: t.x, y: t.y, z: t.z, yaw: 0, roll: 0, spinning: 0.4, tint: pen(t.event.repo), size: 1, gate: t.event, passed: false });
       else if (t.type === "star") this.enemies.push(this.enemy({ kind: "star", shape: KIND.STAR, x: t.x, y: t.y, z: t.z, hp: 1, tint: [1, 0.85, 0.25], r: 2.4, event: t.event, pickup: true }));
       else if (t.type === "mine") this.enemies.push(this.enemy({ kind: "issue", shape: KIND.MINE, x: t.x, y: t.y, z: t.z, hp: 30, tint: [0.9, 0.2, 0.15], r: 2.4, event: t.event, mine: true }));
-      else if (t.type === "pr") this.enemies.push(this.enemy({ kind: "merge", shape: KIND.CARRIER, x: t.x, y: t.y, z: t.z, hp: HP.merge, tint: pen(t.event.repo), r: 3.6, event: t.event, form: "solo" }));
+      else if (t.type === "pr") this.enemies.push(this.enemy({ kind: "pr", shape: KIND.ROCKET, x: t.x, y: t.y, z: t.z, hp: 10, tint: pen(t.event.repo), r: 1.8, event: t.event, form: "dive", size: 1.3 }));
       else if (t.type === "fork") this.enemies.push(this.enemy({ kind: "chore", shape: KIND.FORK, x: t.x, y: t.y, z: t.z, hp: 20, tint: pen(t.event.repo), r: 2.2, event: t.event, splits: true }));
     }
     const b = this.level.banners;
@@ -148,6 +148,7 @@ export class Game {
       case "ring": { const ang = a * 1.2 + (i / (e.of ?? 1)) * Math.PI * 2; x += Math.cos(ang) * 9; y += Math.sin(ang) * 6; break; }
       case "swoop": x = clamp(e.side * (44 - a * 22), -BOUND_X, BOUND_X) + (i - mid) * 3; y += Math.sin(a * 2 + i) * 3; break;
       case "stairs": x += (i - mid) * 6; y += (i - mid) * 3 + Math.sin(a * 1.5) * 2; break;
+      case "dive": { const s = this.ship, near = clamp(1 - (e.z - s.z) / 160, 0, 1); x = lerp(h.x, s.x, near * 0.8); y = lerp(h.y, s.y, near * 0.8); break; }
       default: x += Math.sin(a * 0.6) * 8; y += Math.cos(a * 0.8) * 3;
     }
     y = clamp(y, LOW, HIGH + 4);
@@ -247,7 +248,8 @@ export class Game {
     for (const e of this.enemies) {
       if (!e.alive) continue;
       e.age += dt; e.flash = Math.max(0, e.flash - dt * 6);
-      e.z -= (e.pickup ? 0 : e.mine ? 2 : 9) * dt;
+      e.z -= (e.pickup ? 0 : e.mine ? 2 : e.form === "dive" ? 30 : 9) * dt;
+      if (e.form === "dive") { e.yaw = Math.PI; e.roll += dt * 4; }
       if (!e.pickup && !e.mine) this.steer(e, dt);
       e.spin += dt * (e.pickup ? 2.2 : 1);
       if (e.shape === KIND.FLYWHEEL || e.shape === KIND.GEAR) e.roll += dt * 3;
@@ -288,7 +290,7 @@ export class Game {
 
   entryOf(e) {
     const c = e.commit;
-    return { id: `${c.repo}@${c.sha}`, sha: c.sha, repo: c.repo, msg: c.msg, kind: c.kind, ci: c.ci, when: c.at, merged: false, reverted: false };
+    return { id: `${c.repo}@${c.sha}`, sha: c.sha, repo: c.repo, msg: pretty(c.msg), kind: c.kind, ci: c.ci, when: c.at, merged: false, reverted: false };
   }
 
   enemyShot(from, speed, damage) {
@@ -356,8 +358,8 @@ export class Game {
       this.merge(entry, how);
       this.score += Math.round((e.red ? 50 : WORTH[e.kind] ?? 100) * rate) * 10;
     } else if (e.event) {
-      this.score += Math.round((e.mine ? 150 : e.kind === "merge" ? 300 : 80) * rate) * 10;
-      if (e.kind === "merge") { this.justMerged.push(CODE.merge); this.log.push({ what: "event", text: `PR #${e.event.n ?? ""} ${e.event.title ?? ""}` }); }
+      this.score += Math.round((e.mine ? 150 : e.kind === "pr" ? 120 : 80) * rate) * 10;
+
     }
     if (e.splits) for (const side of [-1, 1]) this.enemies.push(this.enemy({ kind: "chore", shape: KIND.PEBBLE, x: e.x + side * 2, y: e.y, z: e.z, hp: 10, tint: e.tint, r: 1.8, form: "loose", event: e.event, size: 0.6 }));
   }
@@ -372,7 +374,8 @@ export class Game {
   throughGate(p) {
     this.ship.shield = Math.max(this.ship.shield, this.stats?.maxShield ?? 60);
     this.score += 2000;
-    this.say(`RELEASE ${p.gate.title ?? ""}`.slice(0, 24), `${p.gate.repo.toUpperCase()}: SHIELD FULL`);
+    if (p.gate.day) this.say("SHIELD FULL", `THROUGH TO ${p.gate.title}`);
+    else this.say(`RELEASE ${p.gate.title ?? ""}`.slice(0, 24), `${p.gate.repo.toUpperCase()}: SHIELD FULL`);
     this.burst(p.x, p.y, p.z, p.tint, 40, 0.8);
     this.log.push({ what: "gate", prop: p });
   }

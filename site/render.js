@@ -3,6 +3,7 @@
 // instruments. Ships are sorted far to near, so that the nearer is drawn over the farther,
 // as a 1993 console did it: there is no depth buffer.
 import { KIND } from "./models.js";
+import { pretty } from "./kinds.js";
 
 export const MOST = 192, SPARKS = 384;
 const things = new Float32Array(MOST * 4), turns = new Float32Array(MOST * 4), tints = new Float32Array(MOST * 4);
@@ -91,7 +92,7 @@ function hud(game, w, h, { slow = false, paused = false } = {}) {
   let label = "";
   if (lock) {
     const e = lock.e;
-    if (e.commit) label = `${e.commit.sha} ${e.commit.repo}${e.red ? " CI FAILED" : ""}: ${e.commit.msg}`;
+    if (e.commit) label = `${e.commit.sha} ${e.commit.repo}${e.red ? " CI FAILED" : ""}: ${pretty(e.commit.msg)}`;
     else if (e.event?.type === "issue") label = `ISSUE #${e.event.n} ${e.event.repo}: ${e.event.title}`;
     else if (e.event?.type === "pr") label = `PR #${e.event.n} ${e.event.repo}: ${e.event.title}`;
     else if (e.event?.type === "star") label = `A STAR FOR ${e.event.repo}`;
@@ -99,7 +100,8 @@ function hud(game, w, h, { slow = false, paused = false } = {}) {
   }
   const b = game.boss, bubble = b && b.shield > 0 ? project(c, w, h, game.bossAt.x, game.bossAt.y, game.bossAt.z) : null;
   const merged = game.counts ? Object.values(game.counts).reduce((a, v) => a + v, 0) - game.counts.broken : 0;
-  const status = paused ? "PAUSED" : slow ? "EDITING: TIME RUNS AT 0.3" : game.counts?.broken ? `${game.counts.broken} BROKEN COMMIT${game.counts.broken > 1 ? "S" : ""}: REVERT` : "";
+  const stuck = b && b.shield > 0 && game.clock - b.since > 14 && Math.floor(game.clock / 3) % 2 === 0;
+  const status = paused ? "PAUSED" : slow ? "EDITING: TIME RUNS AT 0.3" : stuck ? "ITS SHIELD IS A VALUE IN BOSS" : game.counts?.broken ? `${game.counts.broken} BROKEN: CLICK ONE TO REVERT` : "";
   return {
     "SHIELD-NOW": s.shield, "SHIELD-MAX": st.maxShield ?? 60, "HULL-NOW": Math.max(0, s.hull), "HULL-MAX": st.maxHull ?? 100,
     HURT: game.hurt, GLITCH: st.glitch ?? 0,

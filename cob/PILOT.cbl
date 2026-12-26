@@ -46,7 +46,7 @@
        01 DOCS-SCORE           COMP-1 VALUE 0.1.
        01 CI-AGILITY           COMP-1 VALUE 2.
        01 REFACTOR-HULL        PIC 99 VALUE 6.
-       01 MERGES-PER-GUN       PIC 9 VALUE 3.
+       01 MERGES-PER-GUN       PIC 99 VALUE 15.
       * A commit whose CI failed takes this much off, until you
       * revert it.
        01 BROKEN-COST          COMP-1 VALUE 0.12.
