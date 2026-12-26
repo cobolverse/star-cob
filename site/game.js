@@ -279,7 +279,8 @@ export class Game {
       }
       if (ahead < -18) {
         e.alive = false;
-        if (e.commit) { this.remember(this.entryOf(e)); this.history.missed++; this.log.push({ what: "missed", enemy: e }); }
+        // Once COB-1 is down, the history stops: nothing more gets past it.
+        if (e.commit && s.alive) { this.remember(this.entryOf(e)); this.history.missed++; this.log.push({ what: "missed", enemy: e }); }
       }
     }
     this.enemies = this.enemies.filter((e) => e.alive);
@@ -312,6 +313,8 @@ export class Game {
   }
 
   moveBolts(dt) {
+    // Shots still in the air when COB-1 goes down go with it.
+    if (!this.ship.alive) this.bolts = [];
     for (const b of this.bolts) {
       const was = { x: b.x, y: b.y, z: b.z };
       b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.life -= dt;
